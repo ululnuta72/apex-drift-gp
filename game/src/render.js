@@ -358,13 +358,13 @@ function renderRoad(ctx, race) {
       const carW = Math.min(240, segment.p1.screen.w * 0.52);
       if (carW > 4) {
         drawCar(ctx, destX, destY, carW, rival.color, {});
-        if (carW > 46) {
-          ctx.font = `bold ${Math.max(9, carW * 0.11)}px system-ui, sans-serif`;
+        if (carW > 70) {
+          ctx.font = `bold ${Math.max(8, carW * 0.065)}px system-ui, sans-serif`;
           ctx.textAlign = 'center';
           ctx.fillStyle = 'rgba(10,16,28,0.55)';
-          ctx.fillText(rival.name, destX + 1, destY - carW * 0.62 + 1);
+          ctx.fillText(rival.name, destX + 1, destY - carW * 0.56 + 1);
           ctx.fillStyle = '#ffffff';
-          ctx.fillText(rival.name, destX, destY - carW * 0.62);
+          ctx.fillText(rival.name, destX, destY - carW * 0.56);
         }
       }
     }
