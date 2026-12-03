@@ -56,7 +56,7 @@ export function shotScene(name, track, seed) {
   if (name === 'race') {
     // Lap 2, closing on the start/finish gantry at speed: track, car, lap
     // counter, speed readout and the finish line all in one frame.
-    runUntil(race, (r) => r.lap === 2 && r.position > r.track.trackLength - SEG_LEN * 26);
+    runUntil(race, (r) => r.lap === 2 && r.position > r.track.trackLength - SEG_LEN * 13);
     return { race, screen: 'race' };
   }
   if (name === 'battle') {
