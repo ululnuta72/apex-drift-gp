@@ -88,18 +88,21 @@ export function buildTrack(seed = 1) {
   addStraight(segments, LENGTH.SHORT);
 
   const rng = makeRng(seed);
-  const kinds = ['tree', 'tree', 'pine', 'sign', 'cone', 'billboard', 'rock', 'lamp'];
-  for (let n = 8; n < segments.length; n += 2 + Math.floor(rng() * 4)) {
+  const kinds = ['tree', 'tree', 'pine', 'sign', 'cone', 'billboard', 'rock', 'lamp', 'banner'];
+  for (let n = 8; n < segments.length; n += 2 + Math.floor(rng() * 3)) {
     const kind = kinds[Math.floor(rng() * kinds.length)];
     const side = rng() < 0.5 ? -1 : 1;
-    addSprite(segments, n, kind, side * (2.2 + rng() * 3.5));
-    if (rng() < 0.35) addSprite(segments, n + 1, 'tree', -side * (2.4 + rng() * 3));
+    addSprite(segments, n, kind, side * (2.1 + rng() * 3.2));
+    if (rng() < 0.45) addSprite(segments, n + 1, 'tree', -side * (2.3 + rng() * 3));
   }
-  // Dress the start/finish area: grandstand and gantry posts flank the line.
-  addSprite(segments, 2, 'grandstand', -3.4);
-  addSprite(segments, 3, 'grandstand', 3.4);
-  addSprite(segments, segments.length - 3, 'billboard', -3.0);
-  addSprite(segments, segments.length - 2, 'billboard', 3.0);
+  // Dress the start/finish area: grandstands close to the line so the
+  // finish straight reads as a circuit's main straight, not open road.
+  addSprite(segments, segments.length - 4, 'grandstand', -2.9);
+  addSprite(segments, segments.length - 3, 'grandstand', 2.9);
+  addSprite(segments, 2, 'grandstand', -2.9);
+  addSprite(segments, 3, 'grandstand', 2.9);
+  addSprite(segments, segments.length - 6, 'banner', -2.4);
+  addSprite(segments, segments.length - 6, 'banner', 2.4);
 
   // Close the loop in elevation too: spread the net height gain back over
   // the whole circuit so the last segment meets the first at the same y.

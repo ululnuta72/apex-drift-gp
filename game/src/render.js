@@ -168,6 +168,18 @@ function drawSprite(ctx, kind, x, y, s) {
       ctx.fillText('APEX GP', x, y - 37 * s);
       break;
     }
+    case 'banner': {
+      ctx.fillStyle = '#3a3f47';
+      ctx.fillRect(x - 18 * s, y - 34 * s, 3.5 * s, 34 * s);
+      ctx.fillRect(x + 14.5 * s, y - 34 * s, 3.5 * s, 34 * s);
+      ctx.fillStyle = '#d63c3c';
+      ctx.fillRect(x - 18 * s, y - 34 * s, 36 * s, 11 * s);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold ${Math.max(5, 8 * s)}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('DRIFT', x, y - 26 * s);
+      break;
+    }
     case 'grandstand': {
       ctx.fillStyle = '#d8dde3';
       ctx.fillRect(x - 46 * s, y - 30 * s, 92 * s, 30 * s);
@@ -260,6 +272,18 @@ function renderSky(ctx, race) {
   ctx.beginPath();
   ctx.arc(W * 0.6, H * 0.15, 34, 0, Math.PI * 2);
   ctx.fill();
+  // drifting clouds, parallaxed with the mountains
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  const cloudOffset = (race.position * 0.002) % 320;
+  for (let i = 0; i < 5; i += 1) {
+    const cx = ((i * 230 + 90 - cloudOffset) % (W + 240) + W + 240) % (W + 240) - 120;
+    const cy = 46 + (i % 3) * 34;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+    ctx.arc(cx + 24, cy + 4, 16, 0, Math.PI * 2);
+    ctx.arc(cx - 24, cy + 5, 15, 0, Math.PI * 2);
+    ctx.fill();
+  }
   // ground base so no sky colour ever shows below the horizon
   ctx.fillStyle = COLORS.grassDark;
   ctx.fillRect(0, H * 0.52, W, H * 0.48);
@@ -332,7 +356,17 @@ function renderRoad(ctx, race) {
       const destX = segment.p1.screen.x + (scale * rival.offset * ROAD_WIDTH * W) / 2;
       const destY = segment.p1.screen.y;
       const carW = Math.min(240, segment.p1.screen.w * 0.52);
-      if (carW > 4) drawCar(ctx, destX, destY, carW, rival.color, {});
+      if (carW > 4) {
+        drawCar(ctx, destX, destY, carW, rival.color, {});
+        if (carW > 46) {
+          ctx.font = `bold ${Math.max(9, carW * 0.11)}px system-ui, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(10,16,28,0.55)';
+          ctx.fillText(rival.name, destX + 1, destY - carW * 0.62 + 1);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(rival.name, destX, destY - carW * 0.62);
+        }
+      }
     }
     if (segment.index === 0) {
       // Start/finish gantry over the line.
@@ -481,7 +515,7 @@ function renderTitle(ctx, race) {
   ctx.font = '16px system-ui, sans-serif';
   ctx.fillStyle = '#cfe3f5';
   ctx.fillText('Arrows / WASD drive · Space nitro · P pause · mouse steers too', W / 2, 292);
-  ctx.fillText('Clean driving refills nitro. Grass is slow. Rivals are slower.', W / 2, 318);
+  ctx.fillText('Drift through corners to charge a boost. Grass is slow.', W / 2, 318);
   return { startButton: { x: bx, y: by, w: 220, h: 54 } };
 }
 

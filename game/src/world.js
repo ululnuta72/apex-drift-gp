@@ -16,6 +16,7 @@ export const EVENT_FINAL_LAP = 'final_lap';
 export const EVENT_FINISH = 'finish';
 export const EVENT_BUMP = 'bump';
 export const EVENT_OFFROAD = 'offroad';
+export const EVENT_DRIFT = 'drift';
 
 const RIVAL_NAMES = ['VEX', 'MIRA', 'ORIN', 'KODA', 'JUNO'];
 const RIVAL_COLORS = ['#3fa7d6', '#f2c14e', '#7bc96f', '#b388eb', '#f28bb4'];
@@ -53,6 +54,7 @@ export function createRace(track, seed = 1) {
     nitro: 0.6,
     nitroOn: false,
     cleanTime: 0,
+    driftCharge: 0,
     lap: 1,
     lapTime: 0,
     lastLap: Infinity,
@@ -201,8 +203,19 @@ export function updateRace(race, control, dt = STEP) {
   }
   race.speed = clamp(race.speed, 0, topSpeed);
 
-  // Drift smoke when steering hard at speed.
-  if (Math.abs(steerInput) > 0 && speedPercent > 0.6 && !offroad) spawnSmoke(race, 2);
+  // Drift: steering hard at speed charges a boost and throws smoke;
+  // straightening up releases it as a burst of speed and nitro.
+  if (Math.abs(steerInput) > 0 && speedPercent > 0.6 && !offroad) {
+    spawnSmoke(race, 2);
+    race.driftCharge = Math.min(1, race.driftCharge + dt * 0.55);
+  } else if (race.driftCharge > 0) {
+    if (race.driftCharge > 0.35 && !offroad) {
+      race.speed = Math.min(MAX_SPEED * NITRO_BOOST, race.speed + MAX_SPEED * 0.07 * race.driftCharge);
+      race.nitro = Math.min(1, race.nitro + race.driftCharge * 0.18);
+      emit(race, EVENT_DRIFT);
+    }
+    race.driftCharge = 0;
+  }
 
   // Rival collisions: overlapping a rival in the player's segment scrubs speed.
   for (const rival of race.rivals) {
@@ -224,7 +237,14 @@ export function updateRace(race, control, dt = STEP) {
 
   // Lap crossing: the checkpoint at half distance stops reverse-line tricks.
   const halfway = trackLength / 2;
-  if (startPosition < halfway && race.position >= halfway) race.passedCheckpoint = true;
+  if (startPosition < halfway && race.position >= halfway) {
+    race.passedCheckpoint = true;
+    if (Number.isFinite(race.bestLap)) {
+      const split = (race.lapTime - race.bestLap / 2) / 1000;
+      race.banner = `SPLIT ${split < 0 ? '-' : '+'}${Math.abs(split).toFixed(1)}s`;
+      race.bannerUntil = race.time + 1.6;
+    }
+  }
   if (race.position < startPosition && race.passedCheckpoint) {
     race.passedCheckpoint = false;
     race.lastLap = race.lapTime;

@@ -53,6 +53,7 @@ export function playEvent(type) {
       [523, 659, 784, 1046].forEach((f, i) => blip(f, 0.22, 'triangle', 0.16, i * 0.14));
       break;
     case 'bump': blip(90, 0.16, 'sawtooth', 0.2); break;
+    case 'drift': blip(520, 0.1, 'triangle', 0.12); blip(780, 0.14, 'triangle', 0.12, 0.08); break;
     default: break;
   }
 }
