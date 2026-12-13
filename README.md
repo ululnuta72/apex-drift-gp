@@ -33,3 +33,13 @@ then open http://localhost:8080.
   (see `shots.json`); each scene plays the real simulation with an autopilot
 
 Licensed under the MIT License.
+
+## Screenshots
+
+![Apex Drift GP — Race](screenshots/1-race.jpg)
+
+![Apex Drift GP — Title](screenshots/2-title.jpg)
+
+![Apex Drift GP — Battle](screenshots/3-battle.jpg)
+
+![Apex Drift GP — Finish](screenshots/4-finish.jpg)
